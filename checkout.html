@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | Student Essentials Store</title>
+    <link rel="stylesheet" href="checkout.css">
+</head>
+<body>
+    <header class="checkout-header">
+        <h1>Checkout</h1>
+        <p>Complete your order</p>
+    </header>
+
+    <main class="checkout-container">
+        <!-- Order Summary -->
+        <section class="checkout-box">
+            <h2>🛒 Order Summary</h2>
+            <!-- CART ITEMS WILL BE INSERTED HERE -->
+            <div id="checkout-items"></div>
+            <hr>
+            <div class="summary-total">
+                <strong>Total</strong>
+                <strong id="checkout-total">R0</strong>
+            </div>
+        </section>
+
+        <!-- Customer Details -->
+        <section class="checkout-box">
+            <h2>👤 Customer Details</h2>
+            <form action="/pay" method="POST">
+                <input type="text" name="fullName" placeholder="👤 Full Name" required>
+            <select name="residence" required>
+            <option value="">Select Residence</option>
+            <option>Res A</option>
+            <option>Res B</option>
+            <option>Res C</option>
+           <option>Off Campus</option>
+           </select>
+        <input type="text" name="room" placeholder="Room Number" required>
+        <input type="tel" name="phone" placeholder="📞 Phone Number" required>
+        <input type="email" name="email" placeholder="✉️ Email Address" required>
+        <select name="paymentMethod" required>
+          <option value="">💳 Select Payment Method</option>
+          <option value="paystack">Card (Online)</option>
+          <option value="payfast">PayFast</option>
+          <option value="ozow">Ozow (Instant EFT)</option>
+        <option value="snapscan">SnapScan</option>
+        <option value="cod">Cash on Delivery</option>
+        </select>
+    <input type="hidden" name="cart" id="cartData">
+    <button type="submit" class="pay-btn">Place Order</button>
+    <button type="button" class="pay-btn" onclick="orderWhatsApp()">
+📱 Order via WhatsApp
+</button>
+
+    </form>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2026 Student Essentials Store</p>
+    </footer>
+
+    <!-- Order Confirmation Popup -->
+    <div id="order-popup" class="popup-overlay">
+        <div class="popup-box">
+            <h2>🎉 Order Confirmed!</h2>
+            <p>Your order has been placed successfully.</p>
+            <p>Thank you for shopping with Student Essentials Store.</p>
+            <button id="confirm-btn">OK</button>
+        </div>
+    </div>
+
+    <!-- CART DISPLAY SCRIPT -->
+
+    <script src="https://js.paystack.co/v1/inline.js"></script>
+
+<script>
+    const checkoutItems = document.getElementById("checkout-items");
+    const checkoutTotal = document.getElementById("checkout-total");
+    const popup = document.getElementById("order-popup");
+    const confirmBtn = document.getElementById("confirm-btn");
+    const form = document.querySelector("form");
+
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    function renderCheckout() {
+        checkoutItems.innerHTML = "";
+        let total = 0;
+
+        if (cart.length === 0) {
+            checkoutItems.innerHTML = "<p>Your cart is empty.</p>";
+            checkoutTotal.innerText = "R0";
+            return;
+        }
+
+        cart.forEach((item, index) => {
+            const div = document.createElement("div");
+            div.className = "summary-item";
+            div.innerHTML = `
+                <span>${item.name} × ${item.quantity}</span>
+                <span>
+                    R${(item.price * item.quantity).toFixed(2)}
+                    <button onclick="removeItem(${index})"
+                        style="margin-left:10px;color:red;border:none;background:none;cursor:pointer;">
+                        ❌
+                    </button>
+                </span>
+            `;
+            checkoutItems.appendChild(div);
+            total += item.price * item.quantity;
+        });
+
+        checkoutTotal.innerText = `R${total.toFixed(2)}`;
+        document.getElementById("cartData").value = JSON.stringify(cart);
+    }
+
+    function removeItem(index) {
+        cart.splice(index, 1);
+        localStorage.setItem("cart", JSON.stringify(cart));
+        renderCheckout();
+    }
+
+    form.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        if (cart.length === 0) {
+            alert("Your cart is empty!");
+            return;
+        }
+
+        const paymentMethod = form.paymentMethod.value;
+
+        switch (paymentMethod) {
+    case "paystack":
+        payWithPaystack();
+        break;
+    case "payfast":
+        payWithPayFast();
+        break;
+    case "ozow":
+        payWithOzow();
+        break;
+    case "snapscan":
+        payWithSnapScan();
+        break;
+    case "cod":
+        popup.style.display = "flex";
+        localStorage.removeItem("cart");
+        break;
+}
+
+    });
+
+    function payWithPaystack() {
+        let total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+
+    function payWithPayFast() {
+    alert("PayFast requires backend integration (Node.js)");
+}
+
+function payWithOzow() {
+    alert("Ozow Instant EFT requires backend integration");
+}
+
+function payWithSnapScan() {
+    alert("SnapScan QR payment requires backend integration");
+}
+
+        if (typeof PaystackPop === "undefined") {
+            alert("Paystack failed to load");
+            return;
+        }
+
+        let handler = PaystackPop.setup({
+    key: 'pk_test_d2282b3efd91d461df8508fa3ba37535bfeeb04d',
+    email: form.email.value,
+    amount: total * 100,
+    currency: 'ZAR',
+    callback: function (response) {
+        // Here you should verify the payment on your server
+        popup.style.display = "flex";
+        localStorage.removeItem("cart");
+    },
+    onClose: function () {
+        alert('Payment cancelled');
+    }
+});
+
+
+        handler.openIframe();
+    }
+
+    renderCheckout();
+
+    function orderWhatsApp() {
+    let message = "Hello, I would like to place an order:%0A";
+    let total = 0;
+
+    cart.forEach(item => {
+        message += `${item.name} x ${item.quantity}%0A`;
+        total += item.price * item.quantity;
+    });
+
+    message += `%0ATotal: R${total}`;
+    window.open(`https://wa.me/27XXXXXXXXX?text=${message}`, "_blank");
+}
+
+</script>
+
+
+</body>
+</html>

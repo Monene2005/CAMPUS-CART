@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cart | Student Essentials Store</title>
+  <link rel="stylesheet" href="cart.css">
+</head>
+<body>
+
+<header class="cart-header">
+  <h1>Cart</h1>
+</header>
+
+<main class="cart-page">
+
+  <!-- CART TABLE -->
+  <section class="cart-table">
+    <h2>Your Cart</h2>
+
+    <table class="cart-table-ui">
+      <thead>
+        <tr>
+          <th></th>
+          <th>Product</th>
+          <th>Price</th>
+          <th>Qty</th>
+          <th>Subtotal</th>
+        </tr>
+      </thead>
+      <tbody id="cart-items"></tbody>
+    </table>
+  </section>
+
+  <!-- CART TOTALS -->
+  <aside class="cart-totals">
+    <h3>Cart totals</h3>
+
+    <p>
+      <span>Subtotal</span>
+      <span id="cart-subtotal">R0</span>
+    </p>
+
+    <p class="total-line">
+      <strong>Total</strong>
+      <strong id="cart-total">R0</strong>
+    </p>
+
+    <button class="checkout-btn" onclick="goToCheckout()">
+      PROCEED TO CHECKOUT
+    </button>
+  </aside>
+
+</main>
+
+<script>
+/* LOAD CART */
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+function updateCart() {
+  const cartItems = document.getElementById("cart-items");
+  const subtotalEl = document.getElementById("cart-subtotal");
+  const totalEl = document.getElementById("cart-total");
+
+  cartItems.innerHTML = "";
+
+  if (cart.length === 0) {
+    cartItems.innerHTML =
+      "<tr><td colspan='5'>Your cart is empty</td></tr>";
+    subtotalEl.innerText = "R0";
+    totalEl.innerText = "R0";
+    return;
+  }
+
+  let total = 0;
+
+  cart.forEach((item, index) => {
+    const subtotal = item.price * item.quantity;
+    total += subtotal;
+
+    const row = document.createElement("tr");
+    row.innerHTML = `
+      <td class="remove" onclick="removeItem(${index})">✕</td>
+      <td class="product-cell">
+        <img src="${item.image}" alt="${item.name}">
+        <span>${item.name}</span>
+      </td>
+      <td>R${item.price}</td>
+      <td>${item.quantity}</td>
+      <td>R${subtotal.toFixed(2)}</td>
+    `;
+    cartItems.appendChild(row);
+  });
+
+  subtotalEl.innerText = `R${total.toFixed(2)}`;
+  totalEl.innerText = `R${total.toFixed(2)}`;
+}
+
+function removeItem(index) {
+  cart.splice(index, 1);
+  localStorage.setItem("cart", JSON.stringify(cart));
+  updateCart();
+}
+
+function goToCheckout() {
+  if (cart.length === 0) {
+    alert("Your cart is empty");
+    return;
+  }
+  window.location.href = "checkout.html";
+}
+
+updateCart();
+</script>
+
+</body>
+</html>
